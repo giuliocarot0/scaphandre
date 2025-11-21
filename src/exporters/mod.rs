@@ -10,6 +10,7 @@ pub mod prometheus;
 pub mod prometheuspush;
 #[cfg(target_os = "linux")]
 pub mod qemu;
+pub mod proxmox;
 #[cfg(feature = "riemann")]
 pub mod riemann;
 pub mod stdout;

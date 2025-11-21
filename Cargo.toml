@@ -62,6 +62,7 @@ default = [
     "containers",
     "prometheuspush",
     "qemu",
+    "proxmox"
 ]
 prometheus = ["hyper", "tokio"]
 riemann = ["riemann_client"]
@@ -69,4 +70,5 @@ json = ["serde", "serde_json"]
 containers = ["docker-sync", "k8s-sync"]
 warpten = ["warp10"]
 prometheuspush = ["isahc"]
+proxmox = []
 qemu = []

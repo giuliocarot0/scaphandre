@@ -97,6 +97,11 @@ enum ExporterChoice {
     #[cfg(feature = "qemu")]
     Qemu,
 
+    /// Watch all Proxmox virtual machines running on the host and expose the metrics
+    /// of each of them in a dedicated folder
+    #[cfg(feature = "proxmox")]
+    Proxmox,
+
     /// Expose the metrics to a Riemann server
     #[cfg(feature = "riemann")]
     Riemann(exporters::riemann::ExporterArgs),
@@ -258,6 +263,10 @@ fn build_exporter(choice: ExporterChoice, sensor: &dyn Sensor) -> Box<dyn export
         ExporterChoice::Qemu => {
             Box::new(exporters::qemu::QemuExporter::new(sensor)) // keep this in braces
         }
+        #[cfg(feature = "proxmox")]
+        ExporterChoice::Proxmox => {
+            Box::new(exporters::proxmox::ProxmoxExporter::new(sensor)) // keep this in braces
+        }
         #[cfg(feature = "riemann")]
         ExporterChoice::Riemann(args) => {
             Box::new(exporters::riemann::RiemannExporter::new(sensor, args))
@@ -344,6 +353,8 @@ mod test {
         "warpten",
         #[cfg(feature = "qemu")]
         "qemu",
+        #[cfg(feature = "proxmox")]
+        "proxmox",
     ];
 
     /// Test that `--help` works for Scaphandre _and_ for each subcommand.

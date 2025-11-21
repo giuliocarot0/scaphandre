@@ -53,12 +53,13 @@ impl QemuExporter {
 
     /// Processes the metrics of `self.topology` and exposes them at the given `path`.
     pub fn iterate(&mut self, path: String) {
-        trace!("path: {}", path);
+        info!("path: {}", path);
 
         self.topology.refresh();
         if let Some(topo_energy) = self.topology.get_records_diff_power_microwatts() {
             let processes = self.topology.proc_tracker.get_alive_processes();
             let qemu_processes = QemuExporter::filter_qemu_vm_processes(&processes);
+            info!("filtered qemu processes {:?}", qemu_processes);
             for qp in qemu_processes {
                 if qp.len() > 2 {
                     let last = qp.first().unwrap();
@@ -134,7 +135,7 @@ impl QemuExporter {
     /// Returns what was found.
     fn filter_qemu_vm_processes(processes: &[&Vec<ProcessRecord>]) -> Vec<Vec<ProcessRecord>> {
         let mut qemu_processes: Vec<Vec<ProcessRecord>> = vec![];
-        trace!("Got {} processes to filter.", processes.len());
+        info!("Got {} processes to filter.", processes.len());       
         for vecp in processes.iter() {
             if !vecp.is_empty() {
                 if let Some(pr) = vecp.first() {
@@ -142,7 +143,7 @@ impl QemuExporter {
                         .process
                         .cmdline
                         .iter()
-                        .find(|x| x.contains("qemu-system"))
+                        .find(|x| x.contains("/usr/bin/kvm"))
                     {
                         debug!("Found a process with {}", res);
                         let mut tmp: Vec<ProcessRecord> = vec![];
